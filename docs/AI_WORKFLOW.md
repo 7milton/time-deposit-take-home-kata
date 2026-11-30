@@ -61,3 +61,7 @@ The suite covers the original public calculator API, domain rules, the input por
 Codex helped write a test that imports the original calculator from another package and uses its public no-argument constructor. The HTTP tests cover all three plans during the first 30 days and check every GET field, including balances and withdrawal history after repeated POST requests.
 
 To check the assertions, we changed the student eligibility rule and the GET plan mapping in temporary source copies. The corresponding tests caught both changes.
+
+## CI automation
+
+Codex also assisted with the GitHub Actions workflow to automate the existing verification commands and deliver the tested JAR. The workflow runs on pull requests, pushes to `main`, and manual dispatches; it preserves test reports for troubleshooting. The final check uses the Actions run for the exact commit on the public fork.
