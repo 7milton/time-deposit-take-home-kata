@@ -1,30 +1,31 @@
 package org.ikigaidigital;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
+import org.ikigaidigital.domain.BasicInterestPolicy;
+import org.ikigaidigital.domain.PremiumInterestPolicy;
+import org.ikigaidigital.domain.StudentInterestPolicy;
+
 import java.util.List;
 
+/**
+ * Retains the original kata's public entry point for existing callers.
+ * Calculation is delegated to the same domain implementation used by Spring.
+ */
 public class TimeDepositCalculator {
-    public void updateBalance(List<TimeDeposit> xs) {
-        for (int i = 0; i < xs.size(); i++) {
-            double interest = 0;
+    private final org.ikigaidigital.domain.TimeDepositCalculator delegate;
 
-            if (xs.get(i).getDays() > 30) {
-                if (xs.get(i).getPlanType().equals("student")) {
-                    if (xs.get(i).getDays() < 366) {
-                        interest += xs.get(i).getBalance() * 0.03 / 12;
-                    }
-                } else if (xs.get(i).getPlanType().equals("premium")) {
-                    if (xs.get(i).getDays() > 45) {
-                        interest += xs.get(i).getBalance() * 0.05 / 12;
-                    }
-                } else if (xs.get(i).getPlanType().equals("basic")) {
-                    interest += xs.get(i).getBalance() * 0.01 / 12;
-                }
-            }
+    /** Creates the original three-plan calculator without requiring a Spring context. */
+    public TimeDepositCalculator() {
+        delegate = new org.ikigaidigital.domain.TimeDepositCalculator(List.of(
+            new StudentInterestPolicy(), new PremiumInterestPolicy(), new BasicInterestPolicy()));
+    }
 
-            double a2d = xs.get(i).getBalance() + (new BigDecimal(interest).setScale(2, RoundingMode.HALF_UP)).doubleValue();
-            xs.get(i).setBalance(a2d);
-        }
+    /**
+     * Credits one interest increment in place, preserving the original thresholds and rounding.
+     * Days are unchanged; subsequent calls accrue again on the updated balances.
+     *
+     * @param deposits deposits whose balances are updated in place
+     */
+    public void updateBalance(List<TimeDeposit> deposits) {
+        delegate.updateBalance(deposits);
     }
 }
